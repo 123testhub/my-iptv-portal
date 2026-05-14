@@ -1,89 +1,306 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My IPTV Portal</title>
-    <link rel="stylesheet" href="https://unpkg.com/plyr@3/dist/plyr.css"/>
-    <style>
-        *{ margin:0; padding:0; box-sizing:border-box; }
-        body{ background:#0f172a; color:#fff; font-family: sans-serif; padding:15px; }
-        .player-container{ max-width:900px; margin:auto; background: #1e293b; padding: 20px; border-radius: 20px; }
-        .video-box { border-radius: 12px; overflow: hidden; background: #000; aspect-ratio: 16/9; }
-        video{ width:100%; height:100%; }
-        .controls{ display:flex; gap:10px; margin-top:20px; flex-wrap:wrap; }
-        input{ flex:1; min-width: 200px; background:#0f172a; color:#38bdf8; border:1px solid #334155; padding:12px; border-radius:10px; }
-        button{ padding:12px 15px; border:none; border-radius:10px; background:#0284c7; color:white; cursor:pointer; font-weight:bold; }
-        .btn-app { background: #475569; }
-        .channel-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:10px; margin-top:20px; }
-        .channel{ background:#334155; border-radius:12px; padding:10px; text-align:center; cursor:pointer; }
-        .channel img{ width:50px; height:50px; object-fit:contain; background:#fff; border-radius:8px; padding:3px; }
-        .channel-name{ font-size:11px; margin-top:5px; }
-    </style>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Cinemax IPTV</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/plyr@3/dist/plyr.css"/>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#000;
+    color:white;
+    font-family:Arial,sans-serif;
+    padding:15px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:15px;
+    color:#00bfff;
+}
+
+video{
+    width:100%;
+    background:black;
+    border-radius:12px;
+}
+
+.controls{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:15px;
+}
+
+button{
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:#00bfff;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    opacity:0.85;
+}
+
+.status{
+    margin-top:10px;
+    color:#aaa;
+    font-size:14px;
+}
+
+.logo{
+    text-align:center;
+    margin-top:20px;
+}
+
+.logo img{
+    width:120px;
+    border-radius:16px;
+}
+
+</style>
+
 </head>
+
 <body>
 
-<div class="player-container">
-    <h2 style="text-align:center; margin-bottom:15px; color:#38bdf8;">IPTV PORTAL</h2>
-    
-    <div class="video-box">
-        <video id="video" controls playsinline></video>
-    </div>
+<div class="container">
 
-    <div class="controls">
-        <input id="customUrl" placeholder="ลิงก์ช่องจะปรากฏที่นี่..." readonly />
-        <button onclick="loadCustom()">เล่นบนเว็บ</button>
-        <button class="btn-app" onclick="openWiseplay()">Wiseplay</button>
-        <button class="btn-app" onclick="openMX()">MX Player</button>
-    </div>
+<h1>Cinemax IPTV</h1>
 
-    <div class="channel-grid">
-        <!-- ช่องที่ 1 (ดึงจาก Repo 'all' ของคุณ) -->
-        <div class="channel" onclick="playChannel('https://raw.githack.com/123testhub/all/main/hbo.m3u8', 'HBO')">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/d/de/HBO_logo.svg">
-            <div class="channel-name">HBO</div>
-        </div>
-        
-        <!-- ช่องที่ 2 -->
-        <div class="channel" onclick="playChannel('https://raw.githack.com/123testhub/all/main/astropremier.m3u8', 'Astro Prem')">
-            <img src="https://via.placeholder.com/50?text=Astro">
-            <div class="channel-name">Astro Prem</div>
-        </div>
+<video
+id="video"
+controls
+playsinline
+></video>
 
-        <!-- ช่องไทย (ลิงก์ตรง เล่นบนเว็บได้ชัวร์) -->
-        <div class="channel" onclick="playChannel('https://monomax-uiripn.cdn.byteark.com/plain/th/1080p/index.m3u8', 'MONO29')">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/9/96/Mono29_logo.png">
-            <div class="channel-name">MONO29</div>
-        </div>
-    </div>
+<div class="controls">
+
+<button onclick="reloadStream()">
+Reload
+</button>
+
+<button onclick="toggleFullscreen()">
+Fullscreen
+</button>
+
+<button onclick="openMX()">
+MX Player
+</button>
+
+<button onclick="openWiseplay()">
+Wiseplay
+</button>
+
+</div>
+
+<div class="status" id="status">
+Loading...
+</div>
+
+<div class="logo">
+
+<img
+src="https://upload.wikimedia.org/wikipedia/commons/1/18/Cinemax.svg"
+onerror="this.src='https://via.placeholder.com/120'"
+>
+
+</div>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 <script src="https://unpkg.com/plyr@3"></script>
-<script>
-    const video = document.getElementById('video');
-    const customUrl = document.getElementById('customUrl');
-    const player = new Plyr(video);
-    let hls;
 
-    function playChannel(url, name){
-        customUrl.value = url;
-        if(hls){ hls.destroy(); }
-        if(Hls.isSupported()){
-            hls = new Hls();
-            hls.loadSource(url);
-            hls.attachMedia(video);
-            hls.on(Hls.Events.MANIFEST_PARSED, () => video.play());
-        } else {
-            video.src = url;
-            video.play();
-        }
+<script>
+
+const STREAM_URL =
+'https://raw.githubusercontent.com/123testhub/all/refs/heads/main/cinemax.m3u8';
+
+const video =
+document.getElementById('video');
+
+const statusText =
+document.getElementById('status');
+
+let hls;
+
+const player = new Plyr(video);
+
+function setStatus(text){
+
+    statusText.innerText = text;
+
+}
+
+function destroyPlayer(){
+
+    if(hls){
+
+        hls.destroy();
+
     }
 
-    function loadCustom(){ if(customUrl.value) playChannel(customUrl.value, 'Custom'); }
-    function openMX(){ window.location.href = `intent:${customUrl.value}#Intent;package=com.mxtech.videoplayer.ad;type=application/x-mpegURL;end`; }
-    function openWiseplay(){ window.location.href = `wiseplay://${encodeURIComponent(customUrl.value)}`; }
+}
+
+function loadStream(){
+
+    destroyPlayer();
+
+    setStatus('Loading stream...');
+
+    if(Hls.isSupported()){
+
+        hls = new Hls({
+
+            enableWorker:true,
+            lowLatencyMode:true
+
+        });
+
+        hls.loadSource(STREAM_URL);
+
+        hls.attachMedia(video);
+
+        hls.on(Hls.Events.MANIFEST_PARSED,function(){
+
+            video.play();
+
+            setStatus('Playing');
+
+        });
+
+        hls.on(Hls.Events.ERROR,function(event,data){
+
+            console.log(data);
+
+            if(data.fatal){
+
+                switch(data.type){
+
+                    case Hls.ErrorTypes.NETWORK_ERROR:
+
+                        setStatus('Network Error - Reloading');
+
+                        hls.startLoad();
+
+                    break;
+
+                    case Hls.ErrorTypes.MEDIA_ERROR:
+
+                        setStatus('Media Error - Recovering');
+
+                        hls.recoverMediaError();
+
+                    break;
+
+                    default:
+
+                        setStatus('Fatal Error');
+
+                        destroyPlayer();
+
+                    break;
+
+                }
+
+            }
+
+        });
+
+    }
+
+    else if(
+        video.canPlayType(
+            'application/vnd.apple.mpegurl'
+        )
+    ){
+
+        video.src = STREAM_URL;
+
+        video.play();
+
+    }
+
+    else{
+
+        setStatus(
+            'Browser ไม่รองรับ HLS'
+        );
+
+    }
+
+}
+
+function reloadStream(){
+
+    loadStream();
+
+}
+
+async function toggleFullscreen(){
+
+    if(!document.fullscreenElement){
+
+        await video.requestFullscreen();
+
+    }else{
+
+        await document.exitFullscreen();
+
+    }
+
+}
+
+function openMX(){
+
+    const cleanUrl = STREAM_URL
+    .replace('https://','')
+    .replace('http://','');
+
+    const intent =
+`intent://${cleanUrl}
+#Intent;
+package=com.mxtech.videoplayer.ad;
+type=application/x-mpegURL;
+end`;
+
+    window.location.href = intent;
+
+}
+
+function openWiseplay(){
+
+    const intent =
+`wiseplay://${encodeURIComponent(STREAM_URL)}`;
+
+    window.location.href = intent;
+
+}
+
+loadStream();
+
 </script>
+
 </body>
 </html>
-
